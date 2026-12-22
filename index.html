@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>公仔食大餐</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud" aria-label="遊戲資訊">
+      <div class="hud-card hud-score">
+        <span class="hud-label">分數</span>
+        <span class="hud-value" id="scoreValue">0</span>
+      </div>
+
+      <div class="hud-card hud-timer" id="timerCard">
+        <span class="hud-label" id="phaseLabel">準備開始</span>
+        <span class="hud-value" id="timerValue">60</span>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-card hud-best">
+          <span class="hud-label">最高</span>
+          <span class="hud-value" id="bestValue">0</span>
+        </div>
+        <button class="icon-btn" id="soundToggle" type="button" title="開關音效" aria-label="開關音效">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Play Area (5 lanes + bottom pet dock) -->
+    <main class="stage" id="gameStage">
+      <!-- Vertical 5 lanes -->
+      <div class="lanes" id="lanesContainer">
+        <div class="lane" data-lane="0"></div>
+        <div class="lane" data-lane="1"></div>
+        <div class="lane" data-lane="2"></div>
+        <div class="lane" data-lane="3"></div>
+        <div class="lane" data-lane="4"></div>
+      </div>
+
+      <!-- Falling foods layer -->
+      <div class="foods-layer" id="foodsLayer" aria-hidden="true"></div>
+
+      <!-- Floating score popups layer -->
+      <div class="popups-layer" id="popupsLayer" aria-hidden="true"></div>
+
+      <!-- Subtle catch line -->
+      <div class="catch-line" aria-hidden="true"></div>
+
+      <!-- Bottom 5-slot dock: 4 pets + 1 empty slot -->
+      <section class="dock" id="dock" aria-label="寵物位置列">
+        <!-- Populated dynamically by game.js -->
+      </section>
+    </main>
+
+    <!-- Intro / Title Overlay -->
+    <div class="overlay" id="introOverlay">
+      <div class="modal intro-modal">
+        <div class="intro-header">
+          <h1 class="game-title">公仔食大餐</h1>
+          <p class="game-subtitle">限時 60 秒！自由交換公仔的位置，餵食正確食物拿高分！</p>
+        </div>
+
+        <div class="intro-pets-row">
+          <div class="intro-pet-chip chip-qq">
+            <img src="assets/qq_neutral.png" alt="陳QQ" />
+            <span>陳QQ</span>
+          </div>
+          <div class="intro-pet-chip chip-miffy">
+            <img src="assets/miffy_neutral.png" alt="陳米飛" />
+            <span>陳米飛</span>
+          </div>
+          <div class="intro-pet-chip chip-beehung">
+            <img src="assets/beehung_neutral.png" alt="陳B熊" />
+            <span>陳B熊</span>
+          </div>
+          <div class="intro-pet-chip chip-beemui">
+            <img src="assets/beemui_neutral.png" alt="陳B妹" />
+            <span>陳B妹</span>
+          </div>
+        </div>
+
+        <!-- Visual Food Legend showing exact size differences -->
+        <div class="legend-section">
+          <h2 class="section-heading">認識 5 種食物（請記住大小與外型！）</h2>
+          <div class="food-legend-grid" id="foodLegendGrid">
+            <!-- Populated by game.js using the exact same SVGs & scales as falling foods -->
+          </div>
+        </div>
+
+        <!-- Exact Scoring Matrix -->
+        <div class="legend-section">
+          <h2 class="section-heading">計分規則</h2>
+          <div class="score-table-wrap">
+            <table class="score-table">
+              <thead>
+                <tr>
+                  <th>食物</th>
+                  <th>陳QQ</th>
+                  <th>陳米飛</th>
+                  <th>陳B熊</th>
+                  <th>陳B妹</th>
+                  <th>空位</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="food-name-cell">日本蘿蔔 <small>(小)</small></td>
+                  <td class="pts-20">+20</td>
+                  <td class="pts-10">+10</td>
+                  <td class="pts-0">0</td>
+                  <td class="pts-0">0</td>
+                  <td class="pts-0">0</td>
+                </tr>
+                <tr>
+                  <td class="food-name-cell">澳洲蘿蔔 <small>(大)</small></td>
+                  <td class="pts-10">+10</td>
+                  <td class="pts-10">+10</td>
+                  <td class="pts-0">0</td>
+                  <td class="pts-0">0</td>
+                  <td class="pts-0">0</td>
+                </tr>
+                <tr>
+                  <td class="food-name-cell">大肉扒 <small>(大)</small></td>
+                  <td class="pts-neg10">-10</td>
+                  <td class="pts-neg10">-10</td>
+                  <td class="pts-20">+20</td>
+                  <td class="pts-10">+10</td>
+                  <td class="pts-0">0</td>
+                </tr>
+                <tr>
+                  <td class="food-name-cell">小肉塊 <small>(小)</small></td>
+                  <td class="pts-neg10">-10</td>
+                  <td class="pts-neg10">-10</td>
+                  <td class="pts-10">+10</td>
+                  <td class="pts-10">+10</td>
+                  <td class="pts-0">0</td>
+                </tr>
+                <tr>
+                  <td class="food-name-cell">蒜蓉包</td>
+                  <td class="pts-neg20">-20</td>
+                  <td class="pts-neg20">-20</td>
+                  <td class="pts-neg20">-20</td>
+                  <td class="pts-neg20">-20</td>
+                  <td class="pts-0">0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <p class="controls-hint">
+          操作方式：<strong>拖曳</strong>或<strong>點選兩個位置</strong>即可自由交換寵物與空位（空位可閃避蒜蓉包，不會扣分！）
+        </p>
+
+        <button class="primary-btn" id="startBtn" type="button">開始遊戲</button>
+      </div>
+    </div>
+
+    <!-- End-of-Round Summary Overlay -->
+    <div class="overlay hidden" id="resultOverlay">
+      <div class="modal result-modal">
+        <div class="result-badge hidden" id="newBestBadge">🎉 刷新最高紀錄！</div>
+        <h2 class="game-title result-title">時間到！</h2>
+
+        <div class="result-score-box">
+          <span class="result-score-label">最終分數</span>
+          <span class="result-score-value" id="finalScoreValue">0</span>
+          <span class="result-best-note">最高紀錄：<strong id="resultBestValue">0</strong></span>
+        </div>
+
+        <div class="result-stats-grid" id="resultStatsGrid">
+          <!-- Populated by game.js -->
+        </div>
+
+        <div class="result-message-box" id="resultMessageBox"></div>
+
+        <div class="pet-summary-grid" id="petSummaryGrid">
+          <!-- Per-pet breakdown populated by game.js -->
+        </div>
+
+        <div class="result-actions">
+          <button class="secondary-btn" id="playAgainBtn" type="button">再玩一次</button>
+          <button class="primary-btn" id="shareBtn" type="button">分享</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instagram Story Share Preview Overlay -->
+    <div class="overlay hidden" id="shareOverlay">
+      <div class="modal share-modal">
+        <h2 class="game-title share-title">Instagram 限時動態圖片</h2>
+        <p class="game-subtitle share-subtitle">點擊下方按鈕下載圖片，即可上傳至 IG Story！</p>
+        <div class="share-preview-wrap">
+          <img id="sharePreviewImg" alt="公仔食大餐 IG Story 分享圖" />
+        </div>
+        <div class="result-actions">
+          <button class="secondary-btn" id="closeShareBtn" type="button">返回</button>
+          <button class="primary-btn" id="downloadShareBtn" type="button">下載圖片</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drag ghost element -->
+  <div class="drag-ghost hidden" id="dragGhost" aria-hidden="true"></div>
+
+  <script src="foods.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
