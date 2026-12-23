@@ -796,7 +796,7 @@
     return {
       mood: 'happy',
       tierClass: 'tier-happy',
-      message: 'Yeahhhh 今日係開心嘅金色記憶球，等記住開心嘅呢刻先！',
+      message: 'Yeahhhh 今日係開心嘅金色記憶球，等我記住開心嘅呢刻先！',
       boxBg: '#FFF7DC',
       boxBorder: '#F4BE2A',
       textColor: '#9A5204',
